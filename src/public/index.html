@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TalkApocalypse — Companion App</title>
+  <title>TalkApocalypse – Companion App</title>
   <style>
     :root {
       --bg: #ffde03;
@@ -21,404 +21,365 @@
       padding: 16px;
       font-family: "Trebuchet MS", "Arial Black", sans-serif;
       background:
-        radial-gradient(circle at 20px 20px, rgba(0,0,0,0.08) 2px, transparent 0) 0 0 / 28px 28px,
+        radial-gradient(circle at 20px 20px, rgba(0, 0, 0, 0.08) 2px, transparent 0) 0 0 / 28px 28px,
         var(--bg);
       color: var(--ink);
       display: flex;
       justify-content: center;
+      min-height: 100vh;
     }
 
     .app {
       width: 100%;
-      max-width: 560px;
+      max-width: 780px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .card {
+    .brand-banner {
+      background: #000000;
+      border: 4px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo {
+      display: block;
+      max-height: 92px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .panel {
       background: var(--card);
       border: 4px solid var(--ink);
       box-shadow: 6px 6px 0 var(--ink);
-      border-radius: 14px;
       padding: 16px;
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 2rem;
-      letter-spacing: -0.5px;
-      text-transform: uppercase;
-      text-shadow: 2px 2px 0 var(--accent-2);
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    header p {
-      margin: 4px 0 0;
-      font-size: 0.92rem;
-      font-weight: 700;
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
     label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
       text-transform: uppercase;
-      margin-bottom: 6px;
-      letter-spacing: 0.4px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    select, textarea, button {
+    select, input, textarea {
       width: 100%;
-      font-family: inherit;
-      font-size: 0.95rem;
       border: 3px solid var(--ink);
-      border-radius: 10px;
-      padding: 10px 12px;
       background: #fff;
       color: var(--ink);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
     }
 
     textarea {
-      min-height: 92px;
+      min-height: 110px;
       resize: vertical;
-      font-family: system-ui, sans-serif;
     }
 
-    button {
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
       font-weight: 900;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 3px 3px 0 var(--ink);
-      transition: transform 0.06s ease, box-shadow 0.06s ease;
-    }
-
-    button:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-secondary { background: var(--accent-2); }
-    .btn-ok { background: var(--ok); color: #fff; }
-    .btn-dark { background: #111; color: #fff; }
-
-    .timer-display {
-      text-align: center;
-      font-size: 3.2rem;
-      font-weight: 900;
-      margin: 8px 0 12px;
-      line-height: 1;
-    }
-
-    .timer-display.urgent {
-      color: var(--accent);
-      animation: pulse 0.5s infinite alternate;
-    }
-
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.06); }
     }
 
     .btn-row {
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
     }
 
-    .verdict-box {
-      background: #f5f5f5;
-      border: 3px dashed var(--ink);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      font-family: system-ui, sans-serif;
-      font-size: 1rem;
-      line-height: 1.45;
-      display: none;
-    }
-
-    .verdict-box.show { display: block; }
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
+    button {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      background: var(--accent-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
       font-weight: 900;
       text-transform: uppercase;
-      padding: 2px 8px;
+      padding: 11px 16px;
+      cursor: pointer;
+    }
+
+    button.primary { background: var(--accent); color: #fff; }
+    button.ok { background: var(--ok); color: #fff; }
+    button.secondary { background: #fff; }
+    button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .verdict-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
       border: 2px solid var(--ink);
-      border-radius: 99px;
       background: var(--bg);
-      margin-bottom: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .badge.live { background: var(--ok); color: #fff; }
+    .badge.fallback { background: #ffd1dc; color: var(--ink); }
+
+    .score {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .verdict-text {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+      white-space: pre-wrap;
     }
 
     .status {
-      font-size: 0.8rem;
+      font-size: 13px;
       font-weight: 700;
-      margin-top: 6px;
-      min-height: 1em;
+      opacity: 0.85;
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="card">
-      <h1>TalkApocalypse</h1>
-      <p>Companion Timer, Panic Buzzer &amp; AI Judge</p>
+    <header>
+      <div class="brand-banner">
+        <img src="/Talkapocalypse_Logo.png" alt="TalkApocalypse" class="brand-logo" />
+      </div>
     </header>
 
-    <section class="card">
-      <div class="grid-2">
-        <div>
-          <label for="challenge">Card Type</label>
-          <select id="challenge">
-            <option value="Debate">Debate</option>
-            <option value="Filibuster">Filibuster</option>
-            <option value="Tall Tale">Tall Tale</option>
-            <option value="Roast & Toast">Roast &amp; Toast</option>
-            <option value="Memory Chain">Memory Chain</option>
-          </select>
+    <section class="panel">
+      <div class="row">
+        <div class="timer-box">
+          <span id="timerDisplay">60s</span>
+          <span class="badge" id="roundBadge">Round Ready</span>
         </div>
-        <div>
-          <label for="ageBracket">Age / Talk Time</label>
-          <select id="ageBracket">
-            <option value="60">Adult (60s)</option>
-            <option value="45">Teen (45s)</option>
-            <option value="30">Junior (30s)</option>
-            <option value="20">Speed / Kid (20s)</option>
-          </select>
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" class="ok" id="startTimerBtn">Start Timer</button>
+          <button type="button" class="secondary" id="resetTimerBtn">Reset</button>
         </div>
-      </div>
-
-      <div id="timerDisplay" class="timer-display">60s</div>
-
-      <div class="btn-row">
-        <button id="startTimerBtn" class="btn-ok">Start</button>
-        <button id="resetTimerBtn" class="btn-secondary">Reset</button>
-        <button id="panicBtn" class="btn-dark">3s Panic!</button>
       </div>
     </section>
 
-    <section class="card">
-      <label for="persona">Judge Persona</label>
-      <select id="persona">
-        <option value="funny_sarcastic">Funny &amp; Sarcastic</option>
-        <option value="nice_easy">Nice &amp; Easy</option>
-        <option value="authoritarian_hectic">Authoritarian &amp; Hectic</option>
-      </select>
-
-      <div style="margin-top: 12px;">
-        <label for="transcript">What Did the Player(s) Say?</label>
-        <textarea id="transcript" placeholder="Tap 'Listen' to transcribe on your phone, or type a quick summary..."></textarea>
+    <section class="panel">
+      <div class="controls">
+        <label>
+          Judge Persona
+          <select id="personaSelect">
+            <option value="easy">Easy Judge</option>
+            <option value="sarcastic" selected>Funny Sarcastic Judge</option>
+            <option value="authoritarian">Authoritarian Hectic Judge</option>
+          </select>
+        </label>
+        <label>
+          Round Seconds
+          <input id="secondsInput" type="number" min="15" max="180" value="60" />
+        </label>
       </div>
 
-      <div class="btn-row" style="margin-top: 10px;">
-        <button id="listenBtn" class="btn-secondary">Listen (Mic)</button>
-        <button id="judgeBtn" class="btn-primary">Judge Round</button>
-      </div>
+      <label>
+        Scenario / Card Prompt
+        <input id="promptInput" type="text" value="Convince the bunker why instant noodles are essential currency." />
+      </label>
 
-      <div id="status" class="status"></div>
+      <label style="margin-top: 12px;">
+        Player Argument
+        <textarea id="argumentInput" placeholder="Type your pitch or use Listen (Mic)..."></textarea>
+      </label>
 
-      <div id="verdictBox" class="verdict-box">
-        <span id="verdictBadge" class="badge">AI Judge</span>
-        <div id="verdictText"></div>
-        <button id="speakBtn" class="btn-secondary" style="margin-top: 10px;">Read Verdict Aloud</button>
+      <div class="btn-row">
+        <button type="button" class="primary" id="judgeBtn">Judge Round</button>
+        <button type="button" id="micBtn">Listen (Mic)</button>
+        <button type="button" class="secondary" id="speakBtn">Read Verdict Aloud</button>
       </div>
+      <p class="status" id="statusText">Ready for live smoke test.</p>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <div class="verdict-head">
+        <span class="badge fallback" id="sourceBadge">Awaiting Verdict</span>
+        <span class="score" id="scoreDisplay">-- / 10</span>
+      </div>
+      <p class="verdict-text" id="verdictText">Submit an argument and click Judge Round to get a ruling.</p>
     </section>
   </main>
 
   <script>
-    const challengeEl = document.getElementById("challenge");
-    const ageBracketEl = document.getElementById("ageBracket");
     const timerDisplay = document.getElementById("timerDisplay");
+    const roundBadge = document.getElementById("roundBadge");
+    const secondsInput = document.getElementById("secondsInput");
     const startTimerBtn = document.getElementById("startTimerBtn");
     const resetTimerBtn = document.getElementById("resetTimerBtn");
-    const panicBtn = document.getElementById("panicBtn");
-    const personaEl = document.getElementById("persona");
-    const transcriptEl = document.getElementById("transcript");
-    const listenBtn = document.getElementById("listenBtn");
+    const personaSelect = document.getElementById("personaSelect");
+    const promptInput = document.getElementById("promptInput");
+    const argumentInput = document.getElementById("argumentInput");
     const judgeBtn = document.getElementById("judgeBtn");
-    const statusEl = document.getElementById("status");
-    const verdictBox = document.getElementById("verdictBox");
-    const verdictBadge = document.getElementById("verdictBadge");
-    const verdictText = document.getElementById("verdictText");
+    const micBtn = document.getElementById("micBtn");
     const speakBtn = document.getElementById("speakBtn");
+    const statusText = document.getElementById("statusText");
+    const sourceBadge = document.getElementById("sourceBadge");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const verdictText = document.getElementById("verdictText");
 
-    let timeLeft = Number(ageBracketEl.value);
-    let timerId = null;
-    let lastVerdict = "";
-    let recognition = null;
+    let remaining = 60;
+    let intervalId = null;
 
-    function playBeep(freq = 660, duration = 0.14) {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.value = freq;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-      osc.stop(ctx.currentTime + duration);
-    }
-
-    function updateTimerUI() {
-      timerDisplay.textContent = `${timeLeft}s`;
-      timerDisplay.classList.toggle("urgent", timeLeft <= 5 && timeLeft > 0);
-    }
-
-    function stopTimer() {
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-        startTimerBtn.textContent = "Start";
-      }
+    function renderTimer() {
+      timerDisplay.textContent = `${remaining}s`;
     }
 
     function resetTimer() {
-      stopTimer();
-      timeLeft = Number(ageBracketEl.value);
-      updateTimerUI();
+      clearInterval(intervalId);
+      intervalId = null;
+      remaining = Math.max(15, Math.min(180, Number(secondsInput.value) || 60));
+      roundBadge.textContent = "Round Ready";
+      renderTimer();
     }
 
-    ageBracketEl.addEventListener("change", resetTimer);
-    resetTimerBtn.addEventListener("click", resetTimer);
-
     startTimerBtn.addEventListener("click", () => {
-      if (timerId) {
-        stopTimer();
-        return;
-      }
-      if (timeLeft <= 0) timeLeft = Number(ageBracketEl.value);
-      startTimerBtn.textContent = "Pause";
-      timerId = setInterval(() => {
-        timeLeft--;
-        updateTimerUI();
-        if (timeLeft <= 3 && timeLeft > 0) playBeep(520, 0.12);
-        if (timeLeft <= 0) {
-          stopTimer();
-          playBeep(220, 0.45);
+      if (intervalId) return;
+      roundBadge.textContent = "Live";
+      intervalId = setInterval(() => {
+        remaining -= 1;
+        renderTimer();
+        if (remaining <= 0) {
+          clearInterval(intervalId);
+          intervalId = null;
+          remaining = 0;
+          renderTimer();
+          roundBadge.textContent = "Time Up";
         }
       }, 1000);
     });
 
-    panicBtn.addEventListener("click", () => {
-      stopTimer();
-      let count = 3;
-      statusEl.textContent = "3 Apocalypse countdown!";
-      const panicInterval = setInterval(() => {
-        timerDisplay.textContent = `${count} APOC!`;
-        timerDisplay.classList.add("urgent");
-        playBeep(440 + count * 120, 0.18);
-        count--;
-        if (count < 0) {
-          clearInterval(panicInterval);
-          timerDisplay.textContent = "BUZZ!";
-          playBeep(180, 0.55);
-          statusEl.textContent = "Time's up!";
-        }
-      }, 900);
-    });
+    resetTimerBtn.addEventListener("click", resetTimer);
+    secondsInput.addEventListener("change", resetTimer);
 
-    // Built-in browser speech-to-text (free, runs locally)
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    listenBtn.addEventListener("click", () => {
-      if (!SpeechRecognition) {
-        statusEl.textContent = "Voice dictation isn't supported on this browser—type a quick summary instead.";
-        return;
-      }
-      if (!recognition) {
-        recognition = new SpeechRecognition();
-        recognition.lang = "en-US";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        recognition.onresult = (event) => {
-          const spoken = event.results[0][0].transcript;
-          transcriptEl.value = (transcriptEl.value + " " + spoken).trim();
-          statusEl.textContent = "Captured speech!";
-        };
-        recognition.onerror = () => {
-          statusEl.textContent = "Mic stopped or blocked—check browser permissions.";
-        };
-      }
-      statusEl.textContent = "Listening...";
-      recognition.start();
-    });
-
-    function speakVerdict(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const persona = personaEl.value;
-      if (persona === "authoritarian_hectic") {
-        utter.rate = 1.22;
-        utter.pitch = 0.85;
-      } else if (persona === "funny_sarcastic") {
-        utter.rate = 1.02;
-        utter.pitch = 1.0;
-      } else {
-        utter.rate = 0.96;
-        utter.pitch = 1.1;
-      }
-      window.speechSynthesis.speak(utter);
-    }
-
-    speakBtn.addEventListener("click", () => {
-      if (lastVerdict) speakVerdict(lastVerdict);
-    });
-
-    function offlineFallback(persona) {
+    function offlineFallback(persona, argumentText) {
+      const len = argumentText.trim().split(/\s+/).filter(Boolean).length;
+      const score = Math.min(9, Math.max(3, Math.round(len / 4) + 3));
       const lines = {
-        nice_easy: "Both sides brought great energy! Give the card to whoever made the table smile the loudest.",
-        funny_sarcastic: "My AI brain is on a coffee break, so I'm ruling a dramatic tie. Winner is whoever commits harder to the bit.",
-        authoritarian_hectic: "CONNECTION LOST! COURT IS IN CHAOS! Pound the table and award the point to the loudest defender!"
+        easy: "Solid effort! Entertaining enough to keep your spot in the shelter.",
+        sarcastic: "Bold strategy—completely unhinged, yet somehow still better than half the room.",
+        authoritarian: "TIME! Your defense was chaotic, marginally persuasive, and barely tolerable."
       };
-      return lines[persona] || lines.funny_sarcastic;
+      return { score, verdict: lines[persona] || lines.sarcastic, source: "Offline Fallback" };
     }
 
     judgeBtn.addEventListener("click", async () => {
-      const transcript = transcriptEl.value.trim();
-      if (!transcript) {
-        statusEl.textContent = "Add a short transcript (or tap Listen) before judging.";
+      const argumentText = argumentInput.value.trim();
+      if (!argumentText) {
+        statusText.textContent = "Enter or dictate an argument first.";
         return;
       }
 
       judgeBtn.disabled = true;
-      statusEl.textContent = "Judge is deliberating...";
+      statusText.textContent = "Consulting AI Judge...";
 
       try {
         const res = await fetch("/api/judge", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            persona: personaEl.value,
-            challenge: challengeEl.value,
-            ageBracket: ageBracketEl.options[ageBracketEl.selectedIndex].text,
-            transcript
+            persona: personaSelect.value,
+            prompt: promptInput.value.trim(),
+            argument: argumentText
           })
         });
 
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        lastVerdict = data.verdict || offlineFallback(personaEl.value);
-        verdictBadge.textContent = data.fallback ? "Offline Fallback" : "AI Judge";
-      } catch {
-        lastVerdict = offlineFallback(personaEl.value);
-        verdictBadge.textContent = "Offline Fallback";
+
+        const isFallback = Boolean(data.fallback) || /offline|fallback/i.test(String(data.source || ""));
+        sourceBadge.textContent = isFallback ? "Offline Fallback" : "AI Judge";
+        sourceBadge.className = `badge ${isFallback ? "fallback" : "live"}`;
+        scoreDisplay.textContent = `${data.score ?? "?"} / 10`;
+        verdictText.textContent = data.verdict || data.reply || JSON.stringify(data);
+        statusText.textContent = isFallback ? "Used offline fallback." : "Live AI verdict received.";
+      } catch (err) {
+        const fb = offlineFallback(personaSelect.value, argumentText);
+        sourceBadge.textContent = "Offline Fallback";
+        sourceBadge.className = "badge fallback";
+        scoreDisplay.textContent = `${fb.score} / 10`;
+        verdictText.textContent = fb.verdict;
+        statusText.textContent = `Fallback used (${err.message}).`;
       } finally {
-        verdictText.textContent = lastVerdict;
-        verdictBox.classList.add("show");
-        statusEl.textContent = "";
         judgeBtn.disabled = false;
-        speakVerdict(lastVerdict);
       }
     });
 
-    updateTimerUI();
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-AU";
+      recognition.interimResults = false;
+
+      micBtn.addEventListener("click", () => {
+        statusText.textContent = "Listening...";
+        recognition.start();
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        argumentInput.value = argumentInput.value ? `${argumentInput.value} ${transcript}` : transcript;
+        statusText.textContent = "Captured speech.";
+      };
+
+      recognition.onerror = () => {
+        statusText.textContent = "Mic unavailable or permission denied.";
+      };
+    } else {
+      micBtn.disabled = true;
+      micBtn.title = "Speech recognition not supported in this browser";
+    }
+
+    speakBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        statusText.textContent = "Text-to-speech not supported in this browser.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(`${scoreDisplay.textContent}. ${verdictText.textContent}`);
+      window.speechSynthesis.speak(utterance);
+    });
+
+    resetTimer();
   </script>
 </body>
 </html>
