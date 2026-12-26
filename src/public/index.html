@@ -147,3 +147,278 @@
     .badge {
       display: inline-block;
       font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      background: var(--bg);
+      margin-bottom: 6px;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 6px;
+      min-height: 1em;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="card">
+      <h1>TalkApocalypse</h1>
+      <p>Companion Timer, Panic Buzzer &amp; AI Judge</p>
+    </header>
+
+    <section class="card">
+      <div class="grid-2">
+        <div>
+          <label for="challenge">Card Type</label>
+          <select id="challenge">
+            <option value="Debate">Debate</option>
+            <option value="Filibuster">Filibuster</option>
+            <option value="Tall Tale">Tall Tale</option>
+            <option value="Roast & Toast">Roast &amp; Toast</option>
+            <option value="Memory Chain">Memory Chain</option>
+          </select>
+        </div>
+        <div>
+          <label for="ageBracket">Age / Talk Time</label>
+          <select id="ageBracket">
+            <option value="60">Adult (60s)</option>
+            <option value="45">Teen (45s)</option>
+            <option value="30">Junior (30s)</option>
+            <option value="20">Speed / Kid (20s)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="timerDisplay" class="timer-display">60s</div>
+
+      <div class="btn-row">
+        <button id="startTimerBtn" class="btn-ok">Start</button>
+        <button id="resetTimerBtn" class="btn-secondary">Reset</button>
+        <button id="panicBtn" class="btn-dark">3s Panic!</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <label for="persona">Judge Persona</label>
+      <select id="persona">
+        <option value="funny_sarcastic">Funny &amp; Sarcastic</option>
+        <option value="nice_easy">Nice &amp; Easy</option>
+        <option value="authoritarian_hectic">Authoritarian &amp; Hectic</option>
+      </select>
+
+      <div style="margin-top: 12px;">
+        <label for="transcript">What Did the Player(s) Say?</label>
+        <textarea id="transcript" placeholder="Tap 'Listen' to transcribe on your phone, or type a quick summary..."></textarea>
+      </div>
+
+      <div class="btn-row" style="margin-top: 10px;">
+        <button id="listenBtn" class="btn-secondary">Listen (Mic)</button>
+        <button id="judgeBtn" class="btn-primary">Judge Round</button>
+      </div>
+
+      <div id="status" class="status"></div>
+
+      <div id="verdictBox" class="verdict-box">
+        <span id="verdictBadge" class="badge">AI Judge</span>
+        <div id="verdictText"></div>
+        <button id="speakBtn" class="btn-secondary" style="margin-top: 10px;">Read Verdict Aloud</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const challengeEl = document.getElementById("challenge");
+    const ageBracketEl = document.getElementById("ageBracket");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const startTimerBtn = document.getElementById("startTimerBtn");
+    const resetTimerBtn = document.getElementById("resetTimerBtn");
+    const panicBtn = document.getElementById("panicBtn");
+    const personaEl = document.getElementById("persona");
+    const transcriptEl = document.getElementById("transcript");
+    const listenBtn = document.getElementById("listenBtn");
+    const judgeBtn = document.getElementById("judgeBtn");
+    const statusEl = document.getElementById("status");
+    const verdictBox = document.getElementById("verdictBox");
+    const verdictBadge = document.getElementById("verdictBadge");
+    const verdictText = document.getElementById("verdictText");
+    const speakBtn = document.getElementById("speakBtn");
+
+    let timeLeft = Number(ageBracketEl.value);
+    let timerId = null;
+    let lastVerdict = "";
+    let recognition = null;
+
+    function playBeep(freq = 660, duration = 0.14) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = `${timeLeft}s`;
+      timerDisplay.classList.toggle("urgent", timeLeft <= 5 && timeLeft > 0);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        startTimerBtn.textContent = "Start";
+      }
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timeLeft = Number(ageBracketEl.value);
+      updateTimerUI();
+    }
+
+    ageBracketEl.addEventListener("change", resetTimer);
+    resetTimerBtn.addEventListener("click", resetTimer);
+
+    startTimerBtn.addEventListener("click", () => {
+      if (timerId) {
+        stopTimer();
+        return;
+      }
+      if (timeLeft <= 0) timeLeft = Number(ageBracketEl.value);
+      startTimerBtn.textContent = "Pause";
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 3 && timeLeft > 0) playBeep(520, 0.12);
+        if (timeLeft <= 0) {
+          stopTimer();
+          playBeep(220, 0.45);
+        }
+      }, 1000);
+    });
+
+    panicBtn.addEventListener("click", () => {
+      stopTimer();
+      let count = 3;
+      statusEl.textContent = "3 Apocalypse countdown!";
+      const panicInterval = setInterval(() => {
+        timerDisplay.textContent = `${count} APOC!`;
+        timerDisplay.classList.add("urgent");
+        playBeep(440 + count * 120, 0.18);
+        count--;
+        if (count < 0) {
+          clearInterval(panicInterval);
+          timerDisplay.textContent = "BUZZ!";
+          playBeep(180, 0.55);
+          statusEl.textContent = "Time's up!";
+        }
+      }, 900);
+    });
+
+    // Built-in browser speech-to-text (free, runs locally)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    listenBtn.addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        statusEl.textContent = "Voice dictation isn't supported on this browser—type a quick summary instead.";
+        return;
+      }
+      if (!recognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onresult = (event) => {
+          const spoken = event.results[0][0].transcript;
+          transcriptEl.value = (transcriptEl.value + " " + spoken).trim();
+          statusEl.textContent = "Captured speech!";
+        };
+        recognition.onerror = () => {
+          statusEl.textContent = "Mic stopped or blocked—check browser permissions.";
+        };
+      }
+      statusEl.textContent = "Listening...";
+      recognition.start();
+    });
+
+    function speakVerdict(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const persona = personaEl.value;
+      if (persona === "authoritarian_hectic") {
+        utter.rate = 1.22;
+        utter.pitch = 0.85;
+      } else if (persona === "funny_sarcastic") {
+        utter.rate = 1.02;
+        utter.pitch = 1.0;
+      } else {
+        utter.rate = 0.96;
+        utter.pitch = 1.1;
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    speakBtn.addEventListener("click", () => {
+      if (lastVerdict) speakVerdict(lastVerdict);
+    });
+
+    function offlineFallback(persona) {
+      const lines = {
+        nice_easy: "Both sides brought great energy! Give the card to whoever made the table smile the loudest.",
+        funny_sarcastic: "My AI brain is on a coffee break, so I'm ruling a dramatic tie. Winner is whoever commits harder to the bit.",
+        authoritarian_hectic: "CONNECTION LOST! COURT IS IN CHAOS! Pound the table and award the point to the loudest defender!"
+      };
+      return lines[persona] || lines.funny_sarcastic;
+    }
+
+    judgeBtn.addEventListener("click", async () => {
+      const transcript = transcriptEl.value.trim();
+      if (!transcript) {
+        statusEl.textContent = "Add a short transcript (or tap Listen) before judging.";
+        return;
+      }
+
+      judgeBtn.disabled = true;
+      statusEl.textContent = "Judge is deliberating...";
+
+      try {
+        const res = await fetch("/api/judge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            persona: personaEl.value,
+            challenge: challengeEl.value,
+            ageBracket: ageBracketEl.options[ageBracketEl.selectedIndex].text,
+            transcript
+          })
+        });
+
+        const data = await res.json();
+        lastVerdict = data.verdict || offlineFallback(personaEl.value);
+        verdictBadge.textContent = data.fallback ? "Offline Fallback" : "AI Judge";
+      } catch {
+        lastVerdict = offlineFallback(personaEl.value);
+        verdictBadge.textContent = "Offline Fallback";
+      } finally {
+        verdictText.textContent = lastVerdict;
+        verdictBox.classList.add("show");
+        statusEl.textContent = "";
+        judgeBtn.disabled = false;
+        speakVerdict(lastVerdict);
+      }
+    });
+
+    updateTimerUI();
+  </script>
+</body>
+</html>
