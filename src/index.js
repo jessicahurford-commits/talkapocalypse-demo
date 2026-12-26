@@ -24,62 +24,81 @@ export default {
         return Response.json({ error: "Invalid JSON" }, { status: 400 });
       }
 
-      const persona = String(body.persona || "funny_sarcastic").slice(0, 40);
-      const challenge = String(body.challenge || "Debate").slice(0, 60);
-      const transcript = String(body.transcript || "").slice(0, 2500);
-      const ageBracket = String(body.ageBracket || "mixed").slice(0, 40);
+      // Normalize persona keys from frontend (sarcastic / authoritarian / easy)
+      const rawPersona = String(body.persona || "sarcastic").toLowerCase();
+      const personaMap = {
+        easy: "nice_easy",
+        nice_easy: "nice_easy",
+        sarcastic: "funny_sarcastic",
+        funny_sarcastic: "funny_sarcastic",
+        authoritarian: "authoritarian_hectic",
+        authoritarian_hectic: "authoritarian_hectic"
+      };
+      const personaKey = personaMap[rawPersona] || "funny_sarcastic";
+
+      const mode = String(body.mode || "debate").toLowerCase();
+      const challenge = String(body.prompt || body.challenge || "Debate").slice(0, 300);
+
+      // Build transcript from either debate object, argument, or legacy transcript field
+      let transcript = "";
+      let ageBracket = String(body.ageBracket || "mixed");
+
+      if (mode === "debate" && body.debate) {
+        const ft = body.debate.forTeam || {};
+        const at = body.debate.againstTeam || {};
+        ageBracket = `FOR: ${ft.round1Seconds || 60}s, AGAINST: ${at.round1Seconds || 60}s (Round 2: 15s)`;
+        transcript = [
+          `TEAM FOR - Round 1: ${ft.round1 || "(no answer)"}`,
+          `TEAM FOR - Round 2 Rebuttal: ${ft.round2 || "(no answer)"}`,
+          `TEAM AGAINST - Round 1: ${at.round1 || "(no answer)"}`,
+          `TEAM AGAINST - Round 2 Rebuttal: ${at.round2 || "(no answer)"}`
+        ].join("\n");
+      } else {
+        transcript = String(body.argument || body.transcript || "").slice(0, 3000);
+        if (body.interviewSeconds) {
+          ageBracket = `${body.interviewSeconds}s interview`;
+        }
+      }
 
       const personaPrompts = {
-        nice_easy: "You are a warm, encouraging family game-show referee. Praise effort and creativity.",
-        funny_sarcastic: "You are a cheeky, dry-witted comedy judge. Tease gently while giving a clear ruling.",
-        authoritarian_hectic: "You are an unhinged, hyper-dramatic courtroom tyrant. Bark rulings in 2-3 punchy sentences."
+        nice_easy:
+          "You are a warm, encouraging family game-show referee. Praise effort and creativity.",
+        funny_sarcastic:
+          "You are a cheeky, dry-witted comedy judge with 90s Max Headroom energy. Tease gently while giving a clear ruling.",
+        authoritarian_hectic:
+          "You are a chaotic, bumbling, hyper-dramatic courtroom judge. Bark rulings in 2-3 punchy sentences."
       };
 
       const systemInstruction = [
-        personaPrompts[persona] || personaPrompts.funny_sarcastic,
+        personaPrompts[personaKey],
         "Judge a TalkApocalypse round fairly, respecting age-balanced talk times and settling ties decisively.",
-        "Keep the verdict to 2-3 short sentences suitable for reading aloud."
+        "Keep the verdict to 2-3 short sentences suitable for reading aloud.",
+        mode === "debate"
+          ? 'Respond ONLY with valid JSON: {"winner":"Team FOR" or "Team AGAINST","forScore":1-10,"againstScore":1-10,"verdict":"your 2-3 sentence ruling"}'
+          : 'Respond ONLY with valid JSON: {"score":1-10,"verdict":"your 2-3 sentence ruling"}'
       ].join(" ");
 
-      const prompt = [
+      const userPrompt = [
+        `Mode: ${mode}`,
         `Challenge: ${challenge}`,
-        `Age context: ${ageBracket}`,
-        `Transcript: ${transcript}`
-      ].join("\n");
+        `Time/Age context: ${ageBracket}`,
+        `Entries:\n${transcript || "(empty)"}`
+      ].join("\n\n");
 
-      const geminiRes = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: "user", parts: [{ text: prompt }] }]
-          })
-        }
-      );
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      if (!geminiRes.ok) {
-        return Response.json(
+      try {
+        const geminiRes = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
           {
-            verdict: "The judge's mic glitched mid-ruling—call a table vote or run it back!",
-            fallback: true
-          },
-          { status: 200 }
-        );
-      }
-
-      const data = await geminiRes.json();
-      const verdict =
-        data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-        "No ruling returned—crowd decides!";
-
-      return Response.json({ verdict, fallback: false });
-    }
-
-    return env.ASSETS.fetch(request);
-  }
-};
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+              generationConfig
