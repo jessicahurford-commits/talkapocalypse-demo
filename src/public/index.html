@@ -31,7 +31,7 @@
 
     .app {
       width: 100%;
-      max-width: 780px;
+      max-width: 960px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -62,17 +62,9 @@
       padding: 16px;
     }
 
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .controls {
+    .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
       margin-bottom: 12px;
     }
@@ -82,7 +74,7 @@
       flex-direction: column;
       gap: 6px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
     }
 
@@ -91,29 +83,113 @@
       border: 3px solid var(--ink);
       background: #fff;
       color: var(--ink);
-      padding: 10px 12px;
+      padding: 9px 11px;
       font-family: inherit;
       font-size: 15px;
     }
 
     textarea {
-      min-height: 110px;
+      min-height: 92px;
       resize: vertical;
     }
 
-    .timer-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 28px;
-      font-weight: 900;
+    .debate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
     }
 
-    .btn-row {
+    .team-card {
+      border: 4px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 14px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .team-for { border-top: 12px solid var(--accent-2); }
+    .team-against { border-top: 12px solid var(--accent); }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .team-title {
+      font-size: 20px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .round-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .round-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .input-with-mic {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .input-with-mic textarea {
+      flex: 1;
+    }
+
+    .mic-btn {
+      min-width: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .mic-btn.recording {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .timer-btn {
+      padding: 5px 10px;
+      font-size: 13px;
+      background: var(--bg);
+    }
+
+    .timer-btn.running {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    .timer-btn.done {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .action-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
+      gap: 12px;
+      align-items: center;
     }
 
     button {
@@ -158,7 +234,7 @@
     .badge.fallback { background: #ffd1dc; color: var(--ink); }
 
     .score {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 900;
     }
 
@@ -172,33 +248,42 @@
     .status {
       font-size: 13px;
       font-weight: 700;
-      opacity: 0.85;
+      margin: 8px 0 0;
+      opacity: 0.9;
     }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <main class="app">
+    <!-- Top Brand Banner: uses your actual Talkapocalypse_Logo.png in src/public/ -->
     <header>
       <div class="brand-banner">
         <img src="/Talkapocalypse_Logo.png" alt="TalkApocalypse" class="brand-logo" />
       </div>
     </header>
 
+    <!-- Top Selectors -->
     <section class="panel">
-      <div class="row">
-        <div class="timer-box">
-          <span id="timerDisplay">60s</span>
-          <span class="badge" id="roundBadge">Round Ready</span>
-        </div>
-        <div class="btn-row" style="margin-top: 0;">
-          <button type="button" class="ok" id="startTimerBtn">Start Timer</button>
-          <button type="button" class="secondary" id="resetTimerBtn">Reset</button>
-        </div>
-      </div>
-    </section>
+      <div class="controls-grid">
+        <label>
+          Card Type
+          <select id="cardTypeSelect">
+            <option value="battle" selected>Battle Card</option>
+            <option value="team" disabled>Team Play (Coming Soon)</option>
+            <option value="spotlight" disabled>Spotlight (Coming Soon)</option>
+          </select>
+        </label>
 
-    <section class="panel">
-      <div class="controls">
+        <label>
+          Judging Mode
+          <select id="modeSelect">
+            <option value="debate" selected>Debate (2 Players)</option>
+            <option value="interview">Interview (1 Player)</option>
+          </select>
+        </label>
+
         <label>
           Judge Persona
           <select id="personaSelect">
@@ -207,105 +292,380 @@
             <option value="authoritarian">Authoritarian Hectic Judge</option>
           </select>
         </label>
-        <label>
-          Round Seconds
-          <input id="secondsInput" type="number" min="15" max="180" value="60" />
-        </label>
       </div>
 
       <label>
-        Scenario / Card Prompt
-        <input id="promptInput" type="text" value="Convince the bunker why instant noodles are essential currency." />
+        Card Prompt / Scenario
+        <input id="promptInput" type="text" value="Convince the principal why instant noodles are essential currency." />
       </label>
-
-      <label style="margin-top: 12px;">
-        Player Argument
-        <textarea id="argumentInput" placeholder="Type your pitch or use Listen (Mic)..."></textarea>
-      </label>
-
-      <div class="btn-row">
-        <button type="button" class="primary" id="judgeBtn">Judge Round</button>
-        <button type="button" id="micBtn">Listen (Mic)</button>
-        <button type="button" class="secondary" id="speakBtn">Read Verdict Aloud</button>
-      </div>
-      <p class="status" id="statusText">Ready for live smoke test.</p>
     </section>
 
+    <!-- DEBATE MODE (2 Players: Team FOR vs Team AGAINST) -->
+    <section id="debateSection" class="debate-grid">
+      <!-- Team FOR -->
+      <div class="team-card team-for">
+        <div class="team-header">
+          <h2 class="team-title">Team FOR</h2>
+          <label style="min-width: 150px;">
+            Age / Time Tier
+            <select id="forAgeSelect" data-timer-target="forR1Timer">
+              <option value="20">-10 yrs (20s)</option>
+              <option value="40">11–20 yrs (40s)</option>
+              <option value="60" selected>21+ yrs (60s)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="round-block">
+          <div class="round-top">
+            <span>Round 1 Argument</span>
+            <button type="button" class="timer-btn" id="forR1Timer" data-seconds="60">Start 60s</button>
+          </div>
+          <div class="input-with-mic">
+            <textarea id="forR1Input" placeholder="Speak or type Team FOR's Round 1 argument..."></textarea>
+            <button type="button" class="mic-btn" data-target="forR1Input">Listen (Mic)</button>
+          </div>
+        </div>
+
+        <div class="round-block">
+          <div class="round-top">
+            <span>Round 2 Rebuttal (15s)</span>
+            <button type="button" class="timer-btn" id="forR2Timer" data-seconds="15">Start 15s</button>
+          </div>
+          <div class="input-with-mic">
+            <textarea id="forR2Input" placeholder="Speak or type Team FOR's 15s rebuttal..."></textarea>
+            <button type="button" class="mic-btn" data-target="forR2Input">Listen (Mic)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team AGAINST -->
+      <div class="team-card team-against">
+        <div class="team-header">
+          <h2 class="team-title">Team AGAINST</h2>
+          <label style="min-width: 150px;">
+            Age / Time Tier
+            <select id="againstAgeSelect" data-timer-target="againstR1Timer">
+              <option value="20">-10 yrs (20s)</option>
+              <option value="40">11–20 yrs (40s)</option>
+              <option value="60" selected>21+ yrs (60s)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="round-block">
+          <div class="round-top">
+            <span>Round 1 Argument</span>
+            <button type="button" class="timer-btn" id="againstR1Timer" data-seconds="60">Start 60s</button>
+          </div>
+          <div class="input-with-mic">
+            <textarea id="againstR1Input" placeholder="Speak or type Team AGAINST's Round 1 argument..."></textarea>
+            <button type="button" class="mic-btn" data-target="againstR1Input">Listen (Mic)</button>
+          </div>
+        </div>
+
+        <div class="round-block">
+          <div class="round-top">
+            <span>Round 2 Rebuttal (15s)</span>
+            <button type="button" class="timer-btn" id="againstR2Timer" data-seconds="15">Start 15s</button>
+          </div>
+          <div class="input-with-mic">
+            <textarea id="againstR2Input" placeholder="Speak or type Team AGAINST's 15s rebuttal..."></textarea>
+            <button type="button" class="mic-btn" data-target="againstR2Input">Listen (Mic)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERVIEW MODE (Single Player) -->
+    <section id="interviewSection" class="panel hidden">
+      <div class="team-header" style="margin-bottom: 12px;">
+        <h2 class="team-title">Interview Response</h2>
+        <label style="min-width: 160px;">
+          Age / Time Tier
+          <select id="interviewAgeSelect" data-timer-target="interviewTimer">
+            <option value="20">-10 yrs (20s)</option>
+            <option value="40">11–20 yrs (40s)</option>
+            <option value="60" selected>21+ yrs (60s)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="round-block">
+        <div class="round-top">
+          <span>Your Answer</span>
+          <button type="button" class="timer-btn" id="interviewTimer" data-seconds="60">Start 60s</button>
+        </div>
+        <div class="input-with-mic">
+          <textarea id="interviewInput" placeholder="Speak or type your interview answer..."></textarea>
+          <button type="button" class="mic-btn" data-target="interviewInput">Listen (Mic)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Action Bar -->
+    <section class="panel">
+      <div class="action-bar">
+        <button type="button" class="primary" id="judgeBtn">Judge the Round</button>
+        <button type="button" class="secondary" id="speakBtn">Read Verdict Aloud</button>
+      </div>
+      <p class="status" id="statusText">Ready to play.</p>
+    </section>
+
+    <!-- Verdict Panel -->
     <section class="panel" aria-live="polite">
       <div class="verdict-head">
         <span class="badge fallback" id="sourceBadge">Awaiting Verdict</span>
         <span class="score" id="scoreDisplay">-- / 10</span>
       </div>
-      <p class="verdict-text" id="verdictText">Submit an argument and click Judge Round to get a ruling.</p>
+      <p class="verdict-text" id="verdictText">Fill in the round(s) and click Judge the Round for a ruling.</p>
     </section>
   </main>
 
   <script>
-    const timerDisplay = document.getElementById("timerDisplay");
-    const roundBadge = document.getElementById("roundBadge");
-    const secondsInput = document.getElementById("secondsInput");
-    const startTimerBtn = document.getElementById("startTimerBtn");
-    const resetTimerBtn = document.getElementById("resetTimerBtn");
+    const modeSelect = document.getElementById("modeSelect");
     const personaSelect = document.getElementById("personaSelect");
     const promptInput = document.getElementById("promptInput");
-    const argumentInput = document.getElementById("argumentInput");
+    const debateSection = document.getElementById("debateSection");
+    const interviewSection = document.getElementById("interviewSection");
     const judgeBtn = document.getElementById("judgeBtn");
-    const micBtn = document.getElementById("micBtn");
     const speakBtn = document.getElementById("speakBtn");
     const statusText = document.getElementById("statusText");
     const sourceBadge = document.getElementById("sourceBadge");
     const scoreDisplay = document.getElementById("scoreDisplay");
     const verdictText = document.getElementById("verdictText");
 
-    let remaining = 60;
-    let intervalId = null;
-
-    function renderTimer() {
-      timerDisplay.textContent = `${remaining}s`;
-    }
-
-    function resetTimer() {
-      clearInterval(intervalId);
-      intervalId = null;
-      remaining = Math.max(15, Math.min(180, Number(secondsInput.value) || 60));
-      roundBadge.textContent = "Round Ready";
-      renderTimer();
-    }
-
-    startTimerBtn.addEventListener("click", () => {
-      if (intervalId) return;
-      roundBadge.textContent = "Live";
-      intervalId = setInterval(() => {
-        remaining -= 1;
-        renderTimer();
-        if (remaining <= 0) {
-          clearInterval(intervalId);
-          intervalId = null;
-          remaining = 0;
-          renderTimer();
-          roundBadge.textContent = "Time Up";
-        }
-      }, 1000);
+    // Toggle Debate vs Interview
+    modeSelect.addEventListener("change", () => {
+      const isDebate = modeSelect.value === "debate";
+      debateSection.classList.toggle("hidden", !isDebate);
+      interviewSection.classList.toggle("hidden", isDebate);
     });
 
-    resetTimerBtn.addEventListener("click", resetTimer);
-    secondsInput.addEventListener("change", resetTimer);
+    // Per-round countdown timers
+    const activeTimers = new Map();
 
-    function offlineFallback(persona, argumentText) {
-      const len = argumentText.trim().split(/\s+/).filter(Boolean).length;
-      const score = Math.min(9, Math.max(3, Math.round(len / 4) + 3));
-      const lines = {
-        easy: "Solid effort! Entertaining enough to keep your spot in the shelter.",
-        sarcastic: "Bold strategy—completely unhinged, yet somehow still better than half the room.",
-        authoritarian: "TIME! Your defense was chaotic, marginally persuasive, and barely tolerable."
+    function stopTimer(btn) {
+      if (activeTimers.has(btn)) {
+        clearInterval(activeTimers.get(btn));
+        activeTimers.delete(btn);
+      }
+      btn.classList.remove("running");
+    }
+
+    function bindAgeSelect(selectEl) {
+      const btn = document.getElementById(selectEl.dataset.timerTarget);
+      selectEl.addEventListener("change", () => {
+        stopTimer(btn);
+        const secs = Number(selectEl.value) || 60;
+        btn.dataset.seconds = String(secs);
+        btn.classList.remove("done");
+        btn.textContent = `Start ${secs}s`;
+      });
+    }
+
+    ["forAgeSelect", "againstAgeSelect", "interviewAgeSelect"].forEach((id) => {
+      bindAgeSelect(document.getElementById(id));
+    });
+
+    document.querySelectorAll(".timer-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (activeTimers.has(btn)) {
+          stopTimer(btn);
+          const defaultSecs = Number(btn.dataset.seconds) || 60;
+          btn.textContent = `Start ${defaultSecs}s`;
+          return;
+        }
+
+        let remaining = Number(btn.dataset.seconds) || 60;
+        btn.classList.remove("done");
+        btn.classList.add("running");
+        btn.textContent = `${remaining}s (Stop)`;
+
+        const id = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            stopTimer(btn);
+            btn.classList.add("done");
+            btn.textContent = "Time Up!";
+          } else {
+            btn.textContent = `${remaining}s (Stop)`;
+          }
+        }, 1000);
+
+        activeTimers.set(btn, id);
+      });
+    });
+
+    // Deduplicated Speech-to-Text shared across all Listen buttons
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let activeMicBtn = null;
+    let activeTargetEl = null;
+    let baseText = "";
+    let finalTranscript = "";
+    let lastFinalChunk = "";
+
+    function resetMicUI() {
+      if (activeMicBtn) {
+        activeMicBtn.classList.remove("recording");
+        activeMicBtn.textContent = "Listen (Mic)";
+      }
+      activeMicBtn = null;
+      activeTargetEl = null;
+    }
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-AU";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = (event) => {
+        if (!activeTargetEl) return;
+        let interimText = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const result = event.results[i];
+          const chunk = result[0].transcript.trim();
+          if (!chunk) continue;
+
+          if (result.isFinal) {
+            if (chunk !== lastFinalChunk && !finalTranscript.endsWith(chunk)) {
+              finalTranscript = finalTranscript ? `${finalTranscript} ${chunk}` : chunk;
+              lastFinalChunk = chunk;
+            }
+          } else {
+            interimText = chunk;
+          }
+        }
+
+        const parts = [baseText, finalTranscript, interimText].filter(Boolean);
+        activeTargetEl.value = parts.join(" ");
       };
-      return { score, verdict: lines[persona] || lines.sarcastic, source: "Offline Fallback" };
+
+      recognition.onerror = (event) => {
+        statusText.textContent =
+          event.error === "not-allowed"
+            ? "Mic permission denied."
+            : `Mic error (${event.error}).`;
+        resetMicUI();
+      };
+
+      recognition.onend = () => {
+        if (activeTargetEl) {
+          const parts = [baseText, finalTranscript].filter(Boolean);
+          activeTargetEl.value = parts.join(" ");
+        }
+        statusText.textContent = finalTranscript ? "Captured speech." : "Stopped listening.";
+        resetMicUI();
+      };
+
+      document.querySelectorAll(".mic-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          const targetEl = document.getElementById(targetId);
+
+          if (activeMicBtn === btn) {
+            recognition.stop();
+            return;
+          }
+
+          if (activeMicBtn) {
+            recognition.stop();
+          }
+
+          activeMicBtn = btn;
+          activeTargetEl = targetEl;
+          baseText = targetEl.value.trim();
+          finalTranscript = "";
+          lastFinalChunk = "";
+
+          btn.classList.add("recording");
+          btn.textContent = "Stop";
+          statusText.textContent = "Listening...";
+          recognition.start();
+        });
+      });
+    } else {
+      document.querySelectorAll(".mic-btn").forEach((btn) => {
+        btn.disabled = true;
+        btn.title = "Speech recognition not supported in this browser";
+      });
+    }
+
+    // Build Judge Payload & Call /api/judge
+    function buildPayload() {
+      const mode = modeSelect.value;
+      const base = {
+        cardType: "battle",
+        mode,
+        persona: personaSelect.value,
+        prompt: promptInput.value.trim()
+      };
+
+      if (mode === "debate") {
+        const forR1 = document.getElementById("forR1Input").value.trim();
+        const forR2 = document.getElementById("forR2Input").value.trim();
+        const againstR1 = document.getElementById("againstR1Input").value.trim();
+        const againstR2 = document.getElementById("againstR2Input").value.trim();
+
+        const combined = [
+          `TEAM FOR (Round 1 - ${document.getElementById("forAgeSelect").value}s): ${forR1 || "(none)"}`,
+          `TEAM FOR (Round 2 - 15s): ${forR2 || "(none)"}`,
+          `TEAM AGAINST (Round 1 - ${document.getElementById("againstAgeSelect").value}s): ${againstR1 || "(none)"}`,
+          `TEAM AGAINST (Round 2 - 15s): ${againstR2 || "(none)"}`
+        ].join("\n");
+
+        return {
+          ...base,
+          argument: combined,
+          debate: {
+            forTeam: {
+              round1Seconds: Number(document.getElementById("forAgeSelect").value),
+              round1: forR1,
+              round2Seconds: 15,
+              round2: forR2
+            },
+            againstTeam: {
+              round1Seconds: Number(document.getElementById("againstAgeSelect").value),
+              round1: againstR1,
+              round2Seconds: 15,
+              round2: againstR2
+            }
+          }
+        };
+      }
+
+      return {
+        ...base,
+        interviewSeconds: Number(document.getElementById("interviewAgeSelect").value),
+        argument: document.getElementById("interviewInput").value.trim()
+      };
+    }
+
+    function offlineFallback(payload) {
+      if (payload.mode === "debate") {
+        const forLen = (payload.debate.forTeam.round1 + " " + payload.debate.forTeam.round2).trim().split(/\s+/).filter(Boolean).length;
+        const agLen = (payload.debate.againstTeam.round1 + " " + payload.debate.againstTeam.round2).trim().split(/\s+/).filter(Boolean).length;
+        const winner = forLen >= agLen ? "Team FOR" : "Team AGAINST";
+        return {
+          score: "Offline",
+          verdict: `Winner: ${winner} (offline fallback). The judge's mic glitched mid-ruling—call a table vote or run it back!`
+        };
+      }
+      return {
+        score: "Offline",
+        verdict: "The judge's mic glitched mid-ruling—call a table vote or run it back!"
+      };
     }
 
     judgeBtn.addEventListener("click", async () => {
-      const argumentText = argumentInput.value.trim();
-      if (!argumentText) {
-        statusText.textContent = "Enter or dictate an argument first.";
+      if (activeMicBtn && recognition) recognition.stop();
+      const payload = buildPayload();
+
+      if (payload.mode === "interview" && !payload.argument) {
+        statusText.textContent = "Enter or dictate an answer first.";
         return;
       }
 
@@ -316,11 +676,7 @@
         const res = await fetch("/api/judge", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            persona: personaSelect.value,
-            prompt: promptInput.value.trim(),
-            argument: argumentText
-          })
+          body: JSON.stringify(payload)
         });
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -329,45 +685,20 @@
         const isFallback = Boolean(data.fallback) || /offline|fallback/i.test(String(data.source || ""));
         sourceBadge.textContent = isFallback ? "Offline Fallback" : "AI Judge";
         sourceBadge.className = `badge ${isFallback ? "fallback" : "live"}`;
-        scoreDisplay.textContent = `${data.score ?? "?"} / 10`;
+        scoreDisplay.textContent = data.winner ? `Winner: ${data.winner}` : `${data.score ?? "?"} / 10`;
         verdictText.textContent = data.verdict || data.reply || JSON.stringify(data);
         statusText.textContent = isFallback ? "Used offline fallback." : "Live AI verdict received.";
       } catch (err) {
-        const fb = offlineFallback(personaSelect.value, argumentText);
+        const fb = offlineFallback(payload);
         sourceBadge.textContent = "Offline Fallback";
         sourceBadge.className = "badge fallback";
-        scoreDisplay.textContent = `${fb.score} / 10`;
+        scoreDisplay.textContent = fb.score;
         verdictText.textContent = fb.verdict;
         statusText.textContent = `Fallback used (${err.message}).`;
       } finally {
         judgeBtn.disabled = false;
       }
     });
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.lang = "en-AU";
-      recognition.interimResults = false;
-
-      micBtn.addEventListener("click", () => {
-        statusText.textContent = "Listening...";
-        recognition.start();
-      });
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        argumentInput.value = argumentInput.value ? `${argumentInput.value} ${transcript}` : transcript;
-        statusText.textContent = "Captured speech.";
-      };
-
-      recognition.onerror = () => {
-        statusText.textContent = "Mic unavailable or permission denied.";
-      };
-    } else {
-      micBtn.disabled = true;
-      micBtn.title = "Speech recognition not supported in this browser";
-    }
 
     speakBtn.addEventListener("click", () => {
       if (!("speechSynthesis" in window)) {
@@ -378,8 +709,6 @@
       const utterance = new SpeechSynthesisUtterance(`${scoreDisplay.textContent}. ${verdictText.textContent}`);
       window.speechSynthesis.speak(utterance);
     });
-
-    resetTimer();
   </script>
 </body>
 </html>
